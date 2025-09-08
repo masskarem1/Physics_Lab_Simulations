@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hooke's Law - Interactive Physics Experiment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        .experiment-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            flex: 1;
+        }
+
+        .simulation-area {
+            position: relative;
+            height: 500px;
+            background: linear-gradient(180deg, #f0f0f0 0%, #e0e0e0 100%);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .support {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 20px;
+            background: linear-gradient(90deg, #444 0%, #666 50%, #444 100%);
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .spring-container {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            width: 60px;
+        }
+
+        .spring {
+            stroke: #444;
+            stroke-width: 3;
+            fill: none;
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.3));
+            transition: all 0.3s ease-out;
+        }
+
+        .mass {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: top 0.3s ease-out;
+            cursor: grab;
+        }
+
+        .mass:active {
+            cursor: grabbing;
+        }
+
+        .ruler {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            bottom: 20px;
+            width: 40px;
+            background: linear-gradient(90deg, #fff8dc 0%, #faebd7 100%);
+            border: 2px solid #8b4513;
+            border-radius: 5px;
+        }
+
+        .ruler-mark {
+            position: absolute;
+            right: 0;
+            width: 20px;
+            height: 1px;
+            background: #8b4513;
+        }
+
+        .ruler-label {
+            position: absolute;
+            right: 25px;
+            font-size: 10px;
+            color: #8b4513;
+            font-weight: bold;
+        }
+
+        .controls {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .value-display {
+            display: inline-block;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #764ba2;
+            min-width: 100px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .results {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(5px);
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .result-value {
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            flex: 0.8;
+        }
+
+        .theory-section {
+            margin-bottom: 30px;
+        }
+
+        .theory-section h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .formula-box strong {
+            color: #0277bd;
+        }
+
+        .theory-content {
+            line-height: 1.8;
+            color: #555;
+            text-align: justify;
+        }
+
+        .graph-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .data-table {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .info-panel {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔬 Hooke's Law Experiment</h1>
+        <p class="subtitle">Explore the relationship between force and extension in springs</p>
+    </header>
+
+    <div class="container">
+        <div class="experiment-panel">
+            <div class="simulation-area">
+                <div class="support"></div>
+                <div class="spring-container">
+                    <svg id="spring-svg" width="60" height="200">
+                        <path class="spring" d=""></path>
+                    </svg>
+                </div>
+                <div class="mass" id="mass">
+                    <span id="mass-label">1 kg</span>
+                </div>
+                <div class="ruler">
+                    <!-- Ruler marks will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="mass-slider">Mass (kg):</label>
+                    <input type="range" id="mass-slider" min="0.5" max="5" step="0.5" value="1">
+                    <span class="value-display" id="mass-value">1.0 kg</span>
+                </div>
+                <div class="control-group">
+                    <label for="spring-constant">Spring Constant (N/m):</label>
+                    <input type="range" id="spring-constant" min="50" max="500" step="50" value="200">
+                    <span class="value-display" id="spring-value">200 N/m</span>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button onclick="recordData()">📊 Record Data</button>
+                    <button onclick="clearData()">🗑️ Clear Data</button>
+                    <button onclick="toggleAnimation()">▶️ Animate</button>
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="result-item">
+                    <span class="result-label">Force Applied (F):</span>
+                    <span class="result-value" id="force">9.8 N</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Extension (x):</span>
+                    <span class="result-value" id="extension">4.9 cm</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Spring Constant (k):</span>
+                    <span class="result-value" id="k-value">200 N/m</span>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <h3>📈 Recorded Data</h3>
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>Trial</th>
+                            <th>Mass (kg)</th>
+                            <th>Force (N)</th>
+                            <th>Extension (cm)</th>
+                            <th>k (N/m)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="theory-section">
+                <h2>📚 Theory</h2>
+                <div class="theory-content">
+                    <p>Hooke's Law states that the force needed to extend or compress a spring by some distance is proportional to that distance. This relationship was discovered by British physicist Robert Hooke in 1676.</p>
+                    
+                    <div class="formula-box">
+                        <strong>F = -kx</strong>
+                    </div>
+                    
+                    <p>Where:</p>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li><strong>F</strong> = Restoring force (N)</li>
+                        <li><strong>k</strong> = Spring constant (N/m)</li>
+                        <li><strong>x</strong> = Displacement from equilibrium (m)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h2>🎯 Key Concepts</h2>
+                <div class="theory-content">
+                    <p><strong>Elastic Limit:</strong> The maximum stress or force that can be applied to a material before it permanently deforms.</p>
+                    
+                    <p><strong>Spring Constant:</strong> A measure of the stiffness of the spring. Higher values mean stiffer springs that require more force to stretch.</p>
+                    
+                    <p><strong>Linear Relationship:</strong> Within the elastic limit, the force-extension graph is a straight line passing through the origin.</p>
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <h3>📊 Force vs Extension Graph</h3>
+                <canvas id="graph"></canvas>
+            </div>
+
+            <div class="theory-section">
+                <h2>🔬 Applications</h2>
+                <div class="theory-content">
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li>Spring scales and force meters</li>
+                        <li>Car suspension systems</li>
+                        <li>Mattresses and furniture</li>
+                        <li>Mechanical watches</li>
+                        <li>Seismometers</li>
+                        <li>Atomic force microscopy</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let dataPoints = [];
+        let trialNumber = 0;
+        let animating = false;
+        let animationId = null;
+
+        // Initialize ruler
+        function initRuler() {
+            const ruler = document.querySelector('.ruler');
+            for (let i = 0; i <= 50; i += 5) {
+                const mark = document.createElement('div');
+                mark.className = 'ruler-mark';
+                mark.style.top = (20 + i * 9) + 'px';
+                if (i % 10 === 0) {
+                    mark.style.width = '30px';
+                    const label = document.createElement('div');
+                    label.className = 'ruler-label';
+                    label.style.top = (20 + i * 9 - 5) + 'px';
+                    label.textContent = i;
+                    ruler.appendChild(label);
+                }
+                ruler.appendChild(mark);
+            }
+        }
+
+        // Update spring visualization
+        function updateSpring(extension) {
+            const svg = document.getElementById('spring-svg');
+            const path = svg.querySelector('.spring');
+            const coils = 15;
+            const width = 30;
+            const baseHeight = 180;
+            const stretchedHeight = baseHeight + extension;
+            
+            svg.setAttribute('height', stretchedHeight + 20);
+            
+            let pathData = `M 30 10 L 30 20`;
+            const coilHeight = (stretchedHeight - 40) / coils;
+            
+            for (let i = 0; i < coils; i++) {
+                const y = 20 + i * coilHeight;
+                pathData += ` L 15 ${y + coilHeight/3} L 45 ${y + 2*coilHeight/3} L 30 ${y + coilHeight}`;
+            }
+            pathData += ` L 30 ${stretchedHeight}`;
+            
+            path.setAttribute('d', pathData);
+        }
+
+        // Calculate physics
+        function calculatePhysics() {
+            const mass = parseFloat(document.getElementById('mass-slider').value);
+            const k = parseFloat(document.getElementById('spring-constant').value);
+            const g = 9.8; // acceleration due to gravity
+            
+            const force = mass * g;
+            const extension = force / k; // in meters
+            const extensionCm = extension * 100; // convert to cm
+            const extensionPixels = extensionCm * 9; // scale for display
+            
+            // Update displays
+            document.getElementById('mass-value').textContent = mass.toFixed(1) + ' kg';
+            document.getElementById('mass-label').textContent = mass + ' kg';
+            document.getElementById('spring-value').textContent = k + ' N/m';
+            document.getElementById('force').textContent = force.toFixed(1) + ' N';
+            document.getElementById('extension').textContent = extensionCm.toFixed(1) + ' cm';
+            document.getElementById('k-value').textContent = k + ' N/m';
+            
+            // Update visuals
+            updateSpring(extensionPixels);
+            const massElement = document.getElementById('mass');
+            massElement.style.top = (200 + extensionPixels) + 'px';
+            
+            return { mass, force, extensionCm, k };
+        }
+
+        // Record data
+        function recordData() {
+            const data = calculatePhysics();
+            trialNumber++;
+            
+            const tbody = document.getElementById('data-body');
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${trialNumber}</td>
+                <td>${data.mass.toFixed(1)}</td>
+                <td>${data.force.toFixed(1)}</td>
+                <td>${data.extensionCm.toFixed(1)}</td>
+                <td>${data.k}</td>
+            `;
+            
+            dataPoints.push({
+                force: data.force,
+                extension: data.extensionCm
+            });
+            
+            updateGraph();
+        }
+
+        // Clear data
+        function clearData() {
+            dataPoints = [];
+            trialNumber = 0;
+            document.getElementById('data-body').innerHTML = '';
+            updateGraph();
+        }
+
+        // Update graph
+        function updateGraph() {
+            const canvas = document.getElementById('graph');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 300;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(40, 20);
+            ctx.lineTo(40, height - 40);
+            ctx.lineTo(width - 20, height - 40);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Force (N)', 10, 15);
+            ctx.fillText('Extension (cm)', width - 100, height - 10);
+            
+            if (dataPoints.length === 0) return;
+            
+            // Find scale
+            const maxForce = Math.max(...dataPoints.map(p => p.force), 50);
+            const maxExtension = Math.max(...dataPoints.map(p => p.extension), 50);
+            
+            // Draw grid
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 0.5;
+            for (let i = 1; i <= 5; i++) {
+                const y = height - 40 - (i * (height - 60) / 5);
+                ctx.beginPath();
+                ctx.moveTo(40, y);
+                ctx.lineTo(width - 20, y);
+                ctx.stroke();
+                
+                const x = 40 + (i * (width - 60) / 5);
+                ctx.beginPath();
+                ctx.moveTo(x, 20);
+                ctx.lineTo(x, height - 40);
+                ctx.stroke();
+            }
+            
+            // Plot points
+            ctx.fillStyle = '#764ba2';
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 2;
+            
+            dataPoints.forEach((point, index) => {
+                const x = 40 + (point.extension / maxExtension) * (width - 60);
+                const y = height - 40 - (point.force / maxForce) * (height - 60);
+                
+                // Draw point
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Connect points
+                if (index > 0) {
+                    const prevPoint = dataPoints[index - 1];
+                    const prevX = 40 + (prevPoint.extension / maxExtension) * (width - 60);
+                    const prevY = height - 40 - (prevPoint.force / maxForce) * (height - 60);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(prevX, prevY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                }
+            });
+            
+            // Draw best fit line if we have enough points
+            if (dataPoints.length >= 2) {
+                const k = dataPoints.reduce((sum, p) => sum + (p.force / p.extension), 0) / dataPoints.length * 100;
+                
+                ctx.strokeStyle = 'rgba(255, 107, 107, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(40, height - 40);
+                
+                const endExtension = maxExtension;
+                const endForce = k * endExtension / 100;
+                const endX = 40 + (endExtension / maxExtension) * (width - 60);
+                const endY = height - 40 - (endForce / maxForce) * (height - 60);
+                
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        // Toggle animation
+        function toggleAnimation() {
+            animating = !animating;
+            if (animating) {
+                animate();
+                event.target.textContent = '⏸️ Pause';
+            } else {
+                cancelAnimationFrame(animationId);
+                event.target.textContent = '▶️ Animate';
+            }
+        }
+
+        // Animation function
+        function animate() {
+            if (!animating) return;
+            
+            const time = Date.now() / 1000;
+            const oscillation = Math.sin(time * 2) * 0.5 + 0.5;
+            
+            document.getElementById('mass-slider').value = 0.5 + oscillation * 4.5;
+            calculatePhysics();
+            
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Event listeners
+        document.getElementById('mass-slider').addEventListener('input', calculatePhysics);
+        document.getElementById('spring-constant').addEventListener('input', calculatePhysics);
+
+        // Make mass draggable
+        const massElement = document.getElementById('mass');
+        let isDragging = false;
+        let startY = 0;
+        let startMass = 0;
+
+        massElement.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startY = e.clientY;
+            startMass = parseFloat(document.getElementById('mass-slider').value);
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaY = e.clientY - startY;
+            const deltaMass = deltaY / 50;
+            const newMass = Math.max(0.5, Math.min(5, startMass + deltaMass));
+            
+            document.getElementById('mass-slider').value = newMass;
+            calculatePhysics();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Initialize
+        initRuler();
+        calculatePhysics();
+        updateGraph();
+    </script>
+</body>
+</html>
