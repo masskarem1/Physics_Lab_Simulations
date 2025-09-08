@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Experiments - Virtual Laboratory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .experiments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .experiment-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .experiment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s;
+        }
+
+        .experiment-card:hover::before {
+            left: 100%;
+        }
+
+        .experiment-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .experiment-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .experiment-card:hover .experiment-icon {
+            transform: rotateY(180deg);
+        }
+
+        .experiment-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .experiment-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .experiment-description {
+            font-size: 0.9rem;
+            color: #777;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 50px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .experiment-card:nth-child(1) { animation-delay: 0.1s; }
+        .experiment-card:nth-child(2) { animation-delay: 0.2s; }
+        .experiment-card:nth-child(3) { animation-delay: 0.3s; }
+        .experiment-card:nth-child(4) { animation-delay: 0.4s; }
+        .experiment-card:nth-child(5) { animation-delay: 0.5s; }
+        .experiment-card:nth-child(6) { animation-delay: 0.6s; }
+        .experiment-card:nth-child(7) { animation-delay: 0.7s; }
+        .experiment-card:nth-child(8) { animation-delay: 0.8s; }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                margin-bottom: 30px;
+                padding: 30px 15px;
+            }
+            
+            .experiments-grid {
+                gap: 20px;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .experiment-card {
+                padding: 25px 15px;
+            }
+            
+            .experiment-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
+            }
+        }
+
+        /* Tablet optimizations */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .experiments-grid {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        /* Large screen optimizations */
+        @media (min-width: 1200px) {
+            .experiments-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Physics Experiments</h1>
+            <p>Explore fundamental physics principles through interactive virtual laboratory simulations</p>
+        </div>
+
+        <div class="experiments-grid">
+            <div class="experiment-card" onclick="window.location.href='experiment1.html'">
+                <div class="experiment-icon">🔧</div>
+                <div class="experiment-title">Experiment 1</div>
+                <div class="experiment-subtitle">Hooke's Law</div>
+                <div class="experiment-description">Investigate the relationship between force and displacement in elastic materials</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment2.html'">
+                <div class="experiment-icon">⚖️</div>
+                <div class="experiment-title">Experiment 2</div>
+                <div class="experiment-subtitle">Archimedes' Principle</div>
+                <div class="experiment-description">Discover the buoyant force exerted on objects immersed in fluids</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment3.html'">
+                <div class="experiment-icon">🌊</div>
+                <div class="experiment-title">Experiment 3</div>
+                <div class="experiment-subtitle">Viscosity</div>
+                <div class="experiment-description">Study the internal friction and flow resistance of different fluids</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment4.html'">
+                <div class="experiment-icon">🌡️</div>
+                <div class="experiment-title">Experiment 4</div>
+                <div class="experiment-subtitle">Specific Heat of Water</div>
+                <div class="experiment-description">Measure the thermal capacity and heat absorption properties of water</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment5.html'">
+                <div class="experiment-icon">🔥</div>
+                <div class="experiment-title">Experiment 5</div>
+                <div class="experiment-subtitle">Specific Heat of Solids</div>
+                <div class="experiment-description">Determine the heat capacity of various solid materials and metals</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment6.html'">
+                <div class="experiment-icon">💨</div>
+                <div class="experiment-title">Experiment 6</div>
+                <div class="experiment-subtitle">Latent Heat of Vaporization</div>
+                <div class="experiment-description">Explore the energy required for phase transitions from liquid to gas</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment7.html'">
+                <div class="experiment-icon">⏰</div>
+                <div class="experiment-title">Experiment 7</div>
+                <div class="experiment-subtitle">Simple Pendulum</div>
+                <div class="experiment-description">Analyze periodic motion and the factors affecting pendulum oscillation</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+
+            <div class="experiment-card" onclick="window.location.href='experiment8.html'">
+                <div class="experiment-icon">🔊</div>
+                <div class="experiment-title">Experiment 8</div>
+                <div class="experiment-subtitle">Speed of Sound</div>
+                <div class="experiment-description">Measure sound wave propagation velocity through different media</div>
+                <button class="start-btn">Start Simulation</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Virtual Physics Laboratory • Interactive Learning Experience</p>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive effects
+        document.querySelectorAll('.experiment-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.background = 'rgba(255, 255, 255, 1)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.background = 'rgba(255, 255, 255, 0.95)';
+            });
+        });
+
+        // Add loading animation when clicked
+        document.querySelectorAll('.start-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.innerHTML = 'Loading...';
+                this.style.opacity = '0.7';
+            });
+        });
+
+        // Smooth scroll effect for mobile
+        if (window.innerWidth <= 768) {
+            document.body.style.scrollBehavior = 'smooth';
+        }
+    </script>
+</body>
+</html>
