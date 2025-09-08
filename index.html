@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,7 +65,6 @@
             border-radius: 20px;
             padding: 30px 20px;
             text-align: center;
-            cursor: pointer;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -182,8 +182,7 @@
         .experiment-card:nth-child(6) { animation-delay: 0.6s; }
         .experiment-card:nth-child(7) { animation-delay: 0.7s; }
         .experiment-card:nth-child(8) { animation-delay: 0.8s; }
-
-        /* Mobile optimizations */
+        
         @media (max-width: 768px) {
             .container {
                 padding: 15px;
@@ -209,20 +208,6 @@
                 font-size: 2rem;
             }
         }
-
-        /* Tablet optimizations */
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .experiments-grid {
-                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            }
-        }
-
-        /* Large screen optimizations */
-        @media (min-width: 1200px) {
-            .experiments-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
     </style>
 </head>
 <body>
@@ -233,68 +218,68 @@
         </div>
 
         <div class="experiments-grid">
-            <div class="experiment-card" onclick="window.location.href='experiment1.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">🔧</div>
                 <div class="experiment-title">Experiment 1</div>
                 <div class="experiment-subtitle">Hooke's Law</div>
                 <div class="experiment-description">Investigate the relationship between force and displacement in elastic materials</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment1.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment2.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">⚖️</div>
                 <div class="experiment-title">Experiment 2</div>
                 <div class="experiment-subtitle">Archimedes' Principle</div>
                 <div class="experiment-description">Discover the buoyant force exerted on objects immersed in fluids</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment2.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment3.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">🌊</div>
                 <div class="experiment-title">Experiment 3</div>
                 <div class="experiment-subtitle">Viscosity</div>
                 <div class="experiment-description">Study the internal friction and flow resistance of different fluids</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment3.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment4.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">🌡️</div>
                 <div class="experiment-title">Experiment 4</div>
                 <div class="experiment-subtitle">Specific Heat of Water</div>
                 <div class="experiment-description">Measure the thermal capacity and heat absorption properties of water</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment4.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment5.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">🔥</div>
                 <div class="experiment-title">Experiment 5</div>
                 <div class="experiment-subtitle">Specific Heat of Solids</div>
                 <div class="experiment-description">Determine the heat capacity of various solid materials and metals</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment5.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment6.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">💨</div>
                 <div class="experiment-title">Experiment 6</div>
                 <div class="experiment-subtitle">Latent Heat of Vaporization</div>
                 <div class="experiment-description">Explore the energy required for phase transitions from liquid to gas</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment6.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment7.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">⏰</div>
                 <div class="experiment-title">Experiment 7</div>
                 <div class="experiment-subtitle">Simple Pendulum</div>
                 <div class="experiment-description">Analyze periodic motion and the factors affecting pendulum oscillation</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment7.html">Start Simulation</button>
             </div>
 
-            <div class="experiment-card" onclick="window.location.href='experiment8.html'">
+            <div class="experiment-card">
                 <div class="experiment-icon">🔊</div>
                 <div class="experiment-title">Experiment 8</div>
                 <div class="experiment-subtitle">Speed of Sound</div>
                 <div class="experiment-description">Measure sound wave propagation velocity through different media</div>
-                <button class="start-btn">Start Simulation</button>
+                <button class="start-btn" data-href="experiment8.html">Start Simulation</button>
             </div>
         </div>
 
@@ -315,12 +300,22 @@
             });
         });
 
-        // Add loading animation when clicked
+        // Add loading animation and navigation when clicked
         document.querySelectorAll('.start-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
-                e.stopPropagation();
+                // Get the page location from the button's data-href attribute
+                const destination = this.dataset.href;
+
+                // Update the UI to show loading
                 this.innerHTML = 'Loading...';
                 this.style.opacity = '0.7';
+
+                // Wait a very short moment so the user can see "Loading...", then navigate
+                setTimeout(() => {
+                    if (destination) {
+                       window.location.href = destination;
+                    }
+                }, 100); // 100 milliseconds
             });
         });
 
