@@ -603,12 +603,24 @@
             extendedLine.setAttribute('x2', rulerX);
             extendedLine.setAttribute('y2', extendedY);
             
-            // Delta L label
+            // Delta L label - positioned between the two lines
             const deltaLabel = document.getElementById('delta-label');
             const extensionCm = extensionPixels / 9;
             deltaLabel.textContent = `ΔL = ${extensionCm.toFixed(1)} cm`;
-            deltaLabel.style.left = (rulerX + 10) + 'px';
-            deltaLabel.style.top = (originalY + extensionPixels / 2 - 10) + 'px';
+            
+            // Position label in the middle of the two dashed lines
+            const midX = (centerX + 30 + rulerX) / 2 - 30; // Center between spring and ruler, offset for label width
+            const midY = (originalY + extendedY) / 2 - 10; // Vertically centered between the two lines
+            
+            deltaLabel.style.left = midX + 'px';
+            deltaLabel.style.top = midY + 'px';
+            
+            // Hide label when there's no extension
+            if (extensionPixels < 5) {
+                deltaLabel.style.opacity = '0';
+            } else {
+                deltaLabel.style.opacity = '1';
+            }
         }
 
         // Calculate physics
